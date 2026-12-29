@@ -277,10 +277,10 @@ func (t *table) image(row core.Row) core.KeyImage {
 // query runs one statement and hands every row to each. The values are valid
 // only during the call. Stopping it on the Source must not cost the transaction
 // its snapshot, so it runs inside a savepoint.
-func (s *sess) query(ctx context.Context, q string, each func([][]byte)) (err error) {
+func (s *sess) query(ctx context.Context, t *table, q string, each func([][]byte)) (err error) {
 	rows, bytes, from := 0, 0, time.Now()
 	defer func() {
-		p := map[string]any{"ConnectionID": s.id, "Digest": "", "Shape": shapeOf(q), "Table": s.table.name, "DurationUs": time.Since(from).Microseconds(), "Rows": rows, "Bytes": bytes, "Error": ""}
+		p := map[string]any{"ConnectionID": s.id, "Digest": "", "Shape": shapeOf(q), "Table": t.def.QualifiedName(), "DurationUs": time.Since(from).Microseconds(), "Rows": rows, "Bytes": bytes, "Error": ""}
 		if err != nil {
 			p["Error"] = err.Error()
 		}
@@ -437,7 +437,7 @@ func (s *sess) fetch(ctx context.Context, t *table, q string, sh shape, expect i
 	if !sh.valuesOnly {
 		out.Keys, out.Images = make([]core.SourceKey, 0, expect), make([]core.KeyImage, 0, expect)
 	}
-	err = s.query(ctx, q, func(f [][]byte) {
+	err = s.query(ctx, t, q, func(f [][]byte) {
 		if len(vals) < n {
 			vals = make([]core.Value, some*n)
 			some = min(4*some, 256)
@@ -707,7 +707,7 @@ func (n *snapshot) Exists(id core.TableID, keys []core.SourceKey) ([]bool, error
 	}
 	out := make([]bool, len(keys))
 	n.s.settle()
-	err := n.s.query(n.s.ctx, "SELECT n::text FROM unnest("+strings.Join(args, ", ")+") WITH ORDINALITY vdb_k("+strings.Join(alias, ", ")+
+	err := n.s.query(n.s.ctx, t, "SELECT n::text FROM unnest("+strings.Join(args, ", ")+") WITH ORDINALITY vdb_k("+strings.Join(alias, ", ")+
 		", n) WHERE EXISTS (SELECT FROM "+t.from("vdb_t", false)+" WHERE "+strings.Join(conds, " AND ")+")", func(f [][]byte) {
 		if i, err := strconv.Atoi(string(f[0])); err == nil {
 			out[i-1] = true
@@ -718,7 +718,8 @@ func (n *snapshot) Exists(id core.TableID, keys []core.SourceKey) ([]bool, error
 
 func (n *snapshot) Count(id core.TableID) (c uint64, err error) {
 	n.s.settle()
-	bad := n.s.query(n.s.ctx, "SELECT count(*)::text FROM ONLY "+n.s.tableByID(id).name, func(f [][]byte) {
+	t := n.s.tableByID(id)
+	bad := n.s.query(n.s.ctx, t, "SELECT count(*)::text FROM ONLY "+t.name, func(f [][]byte) {
 		c, err = strconv.ParseUint(string(f[0]), 10, 64)
 	})
 	if bad != nil {

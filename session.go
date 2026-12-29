@@ -465,7 +465,7 @@ func (s *sess) handle(kind byte, r *rd) (w *wr, err error) {
 			return w.u8(0), err
 		}
 		if r.u8() == 1 { // only if it still counts
-			if hidden, err := s.steps().hidden([]core.SourceKey{ref.SourceKey}); err != nil || hidden[0] {
+			if hidden, err := s.steps().hidden([]core.SourceKey{ref.SourceKey}); err != nil || hidden[0].Touched || hidden[0].Held {
 				return w.u8(0), err
 			}
 		}
