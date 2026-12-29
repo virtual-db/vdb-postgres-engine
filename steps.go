@@ -96,9 +96,9 @@ func (st steps) identity(w *wr) *wr {
 	return w
 }
 
-// hidden reports which Source rows a visible change, or a row of VDB's that
-// holds their key, stands in for.
-func (st steps) hidden(keys []core.SourceKey) ([]bool, error) {
+// hidden reports which Source rows a visible change stands in for (Touched),
+// or a row of VDB's that holds their key (Held, with that row's image in By).
+func (st steps) hidden(keys []core.SourceKey) ([]core.Verdict, error) {
 	w := st.identity(op('h')).u32(uint32(len(keys)))
 	for _, k := range keys {
 		w.bytes(k)
@@ -107,12 +107,23 @@ func (st steps) hidden(keys []core.SourceKey) ([]bool, error) {
 	if err != nil {
 		return nil, err
 	}
-	out := make([]bool, len(keys))
+	out := make([]core.Verdict, len(keys))
 	for i := range out {
-		out[i] = r.u8() == 1
+		switch r.u8() {
+		case hiddenByChange:
+			out[i].Touched = true
+		case hiddenByKey:
+			out[i].Held, out[i].By = true, st.s.table.image(r.row(len(st.s.table.cols)))
+		}
 	}
 	return out, nil
 }
+
+// Why vdb.so says a Source row is hidden.
+const (
+	hiddenByChange = 1
+	hiddenByKey    = 2 // followed by the row of VDB's that holds the key
+)
 
 // hiddenKeys returns every key a visible change stands in for; all: a TRUNCATE
 // or a DELETE of every row hides the whole table; not ok: there are more than most.

@@ -104,15 +104,10 @@ func (v stored) Detached() bool          { return v.s.merging != nil }
 func (v stored) Size() (int, int, error) { return 0, len(v.s.hiddenKeys), nil }
 
 func (v stored) Hidden(keys []core.SourceKey, _ []core.KeyImage) ([]core.Verdict, error) {
-	out := make([]core.Verdict, len(keys))
 	if v.s.unhide || v.s.untouched || len(keys) == 0 {
-		return out, nil
+		return make([]core.Verdict, len(keys)), nil
 	}
-	hidden, err := v.s.steps().hidden(keys)
-	for i := range hidden {
-		out[i].Touched = hidden[i]
-	}
-	return out, err
+	return v.s.steps().hidden(keys)
 }
 
 func (v stored) ByIdentity(core.ImageRange, core.Direction) (core.RowIter, error) {
