@@ -1,5 +1,3 @@
-github.com/AnqorDX/dispatch v0.0.1-alpha-1 h1:CgfetYk16VQApua1MiE26IWE6UvAa9Cn4MP8FAvlCpA=
-github.com/AnqorDX/dispatch v0.0.1-alpha-1/go.mod h1:nZpRQcbjEcKCjVvXdhyKhWDlN1PHYvC87+5v+3r2FRI=
 github.com/AnqorDX/pipeline v0.0.1-alpha-1 h1:7PWNJocwRURWApi+WLn6+hLKpnNsjOJXTNOSuDl4w9s=
 github.com/AnqorDX/pipeline v0.0.1-alpha-1/go.mod h1:hGWTih2f7iKSvMk8BHAuLGIcUN7GrVzmN8l3gydnrR4=
 github.com/creack/pty v1.1.9/go.mod h1:oKZEueFk5CKHvIhNR5MUki03XCEU+Q6VDXinZuGJ33E=
@@ -29,8 +27,10 @@ github.com/stretchr/testify v1.11.1 h1:7s2iGBzp5EwR7/aIZr8ao5+dra3wiQyKjjFuvgVKu
 github.com/stretchr/testify v1.11.1/go.mod h1:wZwfW3scLgRK+23gO65QZefKpKQRnfz6sD981Nm4B6U=
 github.com/tidwall/btree v1.8.2 h1:mTY5iM4UTh2e80TG7RHDQQmnAY3xGNQA/DbU0olkhkA=
 github.com/tidwall/btree v1.8.2/go.mod h1:jBbTdUWhSZClZWoDg54VnvV7/54modSOzDN7VXftj1A=
-github.com/virtual-db/vdb-core v0.1.0-alpha.6.0.20261224054524-8de253b3535a h1:Z18JXmxdQMsrEdzdVzcpf9eea6UTj5cMKaHPJ/4AVd0=
-github.com/virtual-db/vdb-core v0.1.0-alpha.6.0.20261224054524-8de253b3535a/go.mod h1:hNb5o4woa8XtPRyvCcQh+1D8wc6BPfINd/SUdJ9fjqc=
+github.com/virtual-db/vdb-core v0.1.0-alpha.8 h1:K/y7P76nwC9X6RMVZTGGKGjwdk7CriUzzO8YILIPSZ8=
+github.com/virtual-db/vdb-core v0.1.0-alpha.8/go.mod h1:8G17GXdS18QIlbjlVxR5HMsV6HrIcVulJEaSH47MHqM=
+github.com/virtual-db/vdb-core/types v0.1.0-alpha.8 h1:AUhZlHq7ugZSh3Qmd4FmOPd3gTtPW9h1OzIjtgRVwXQ=
+github.com/virtual-db/vdb-core/types v0.1.0-alpha.8/go.mod h1:DFMn0qiWBWF3+c8qzDd2Rv3BdKVEsAAxJU0LglMPjbA=
 golang.org/x/sync v0.22.0 h1:SZjpbeLmrCk4xhRSZFNZW5gFUeCeFgjekvI/+gfScek=
 golang.org/x/sync v0.22.0/go.mod h1:9xrNwdLfx4jkKbNva9FpL6vEN7evnE43NNNJQ2LF3+0=
 golang.org/x/text v0.41.0 h1:vz/seA0lnX87Othu2f/0L24RcgrXD9/YFTSuGjj3rH8=

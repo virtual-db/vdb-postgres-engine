@@ -82,9 +82,24 @@ func (st steps) flag(w *wr) (bool, error) {
 
 func op(c byte) *wr { return (&wr{}).u8(c) }
 
-// hidden reports which Source rows a visible change stands in for.
+// identity tells vdb.so which columns a Source row's key is made of: a row of
+// VDB's own that holds them hides it too.
+func (st steps) identity(w *wr) *wr {
+	var at []int
+	if t := st.s.table; t.mirrored {
+		at = t.identityAt()
+	}
+	w.u32(uint32(len(at)))
+	for _, i := range at {
+		w.u32(uint32(i))
+	}
+	return w
+}
+
+// hidden reports which Source rows a visible change, or a row of VDB's that
+// holds their key, stands in for.
 func (st steps) hidden(keys []core.SourceKey) ([]bool, error) {
-	w := op('h').u32(uint32(len(keys)))
+	w := st.identity(op('h')).u32(uint32(len(keys)))
 	for _, k := range keys {
 		w.bytes(k)
 	}
@@ -102,7 +117,7 @@ func (st steps) hidden(keys []core.SourceKey) ([]bool, error) {
 // hiddenKeys returns every key a visible change stands in for; all: a TRUNCATE
 // or a DELETE of every row hides the whole table; not ok: there are more than most.
 func (st steps) hiddenKeys(most int) (keys []core.SourceKey, all, ok bool, err error) {
-	r, err := st.do(op('k').u32(uint32(most)))
+	r, err := st.do(st.identity(op('k')).u32(uint32(most)))
 	if err != nil {
 		return nil, false, false, err
 	}
